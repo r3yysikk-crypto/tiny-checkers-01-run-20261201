@@ -9,11 +9,13 @@ the make.fun env at `MAKEFUN_ENV_URL` (`POST /game`, `POST /move`) and
 plays the house ladder.
 
 How it plays: alpha-beta (negamax) search with a transposition table,
-capture extension at the leaves, iterative deepening under a fixed node
-budget per move (16k–32k nodes by phase, less late in long games), and an
-evaluation of material (man 100, king 140) plus piece-square terms for
-advancement, back-rank guard and centre. The search is deterministic: fixed
-node counts, no clock, no randomness.
+capture extension at the leaves, killer moves + history ordering,
+iterative deepening under a fixed node budget per move (20k–40k nodes by
+phase, less late in long games), and an evaluation of material (man 100,
+king 130) plus piece-square terms (man advance/centre/back-rank, king
+centre-seeking) and a trade-when-ahead term. The search knows the draw
+rules: 40 plies without a capture and the 400-ply cap both score as draws.
+The search is deterministic: fixed node counts, no clock, no randomness.
 
 ## Run it
 
@@ -27,8 +29,6 @@ the readable source is not committed. Python 3.13, standard library only.
 
 ## Known limits
 
-- No draw-by-repetition or 40-ply rule modelled inside the search; the env
-  ends those games by the rules.
 - Fixed node budgets mean a move can take up to ~0.5 s in the opening;
   the whole trial stays inside the env's 360 s clock.
 
